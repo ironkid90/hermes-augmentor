@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "projects": {
+    "shop": {
+      "root": "C:/Work/shop",
+      "stage": "C:/Work/shop-staging",
+      "board": "default",
+      "seed": ["spec.txt"],
+      "parallel": 1,
+      "tries": 2,
+      "seconds": 600,
+      "routes": {
+        "build": {"engine": "hermes", "profile": "default"},
+        "verify": {"engine": "hermes", "profile": "default"}
+      },
+      "advice": false,
+      "context": false,
+      "controls": {}
+    }
+  }
+}

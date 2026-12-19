@@ -1,0 +1,9 @@
+name: project-context
+version: "1.0.0"
+description: "Explicit project search and task checkpoints in profile-local SQLite. Off until configured."
+author: Project Context maintainers
+provides_tools:
+  - project_context_read
+  - project_context_write
+provides_hooks: []
+python_dependencies: []

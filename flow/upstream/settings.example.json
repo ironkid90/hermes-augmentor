@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "slot": "local",
+  "retention_days": 90,
+  "budget": 4096,
+  "projects": {
+    "shop": {
+      "root": "C:/Work/shop",
+      "board": "default",
+      "tools": "off",
+      "metadata_only": false,
+      "files": [
+        "README.md",
+        "src/pricing.py"
+      ],
+      "tasks": {}
+    }
+  }
+}

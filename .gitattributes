@@ -1,0 +1,8 @@
+* text=auto eol=lf
+# Preserve the exact bytes used for release fingerprints, including on Windows.
+flow/project_flow/** -text
+flow/upstream/project_context/** -text
+windows/augmentor.cmd -text
+windows/versions.json -text whitespace=cr-at-eol
+windows/augmentor_lifecycle.py -text whitespace=cr-at-eol
+flow/upstream/project_context/errors.py -text whitespace=-blank-at-eof

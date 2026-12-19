@@ -1,0 +1,9 @@
+{
+  "project": "shop", "op": "draft", "revision": 0,
+  "goal": "Build a small Python pricing library for nonnegative integer amounts using cents. No publication.",
+  "tasks": [
+    {"key":"price", "route":"build", "goal":"Implement price.cents(n) for whole dollars.", "needs":[], "writes":["price.py"], "check":"Verify cents(0) and cents(2). Use python -B for checks."},
+    {"key":"tax", "route":"build", "goal":"Implement tax.tax(n) on cents at five percent; round up to the next cent.", "needs":[], "writes":["tax.py"], "check":"Verify amounts 0, 200, 201 yield 0, 10, 11. Use python -B."},
+    {"key":"verify", "route":"verify", "goal":"Write an integrated test for price and tax. Do not change the implementation files.", "needs":["price","tax"], "writes":["test_total.py"], "check":"Run python -B test_total.py. Confirm cents(2) + tax(201) equals 211, and check zero."}
+  ]
+}

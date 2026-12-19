@@ -1,0 +1,4 @@
+﻿# Project Flow 1.0.0. Python >=3.11 with sqlite3. No third-party Python runtime requirements.
+# Current Windows launcher baseline: Hermes Agent 1.0.6 stable.
+# Optional Project Context 1.0.0 plugin (unmodified sources in upstream/project_context).
+# Optional external Codex CLI: verify an absolute native executable and its SHA-256 before enabling.

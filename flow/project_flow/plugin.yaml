@@ -1,0 +1,9 @@
+name: project-flow
+version: "1.0.0"
+author: Project Flow maintainers
+description: "Reviewed conversational plans, isolated Kanban waves and optional Codex proposals. Requires operator settings."
+provides_tools:
+  - project_flow
+provides_hooks:
+  - pre_tool_call
+python_dependencies: []

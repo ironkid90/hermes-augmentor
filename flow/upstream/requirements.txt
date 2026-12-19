@@ -1,0 +1,2 @@
+# Python >=3.11 with sqlite3 (SQLite >=3.24); no third-party runtime or test dependencies.
+# FTS5 optional. The native adapter runs within Hermes, never pip install into Hermes.

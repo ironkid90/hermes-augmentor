@@ -1,0 +1,90 @@
+{
+  "checked_local_date": "2026-12-17",
+  "platform": "Windows 11 x64 10.0.26200.8875",
+  "desktop": "2026.8397.2045.0",
+  "agent": "1.0.6 stable",
+  "agent_ref_from_baseline": "bfc3c81caa2837c53baa6930c3c9a458b1c0acc0",
+  "runtime": {
+    "python": "3.14.9",
+    "sqlite": "3.53.1",
+    "fts5": true
+  },
+  "plugin_requirements": {
+    "python": ">=3.11",
+    "sqlite": ">=3.24",
+    "pip": []
+  },
+  "plugins": {
+    "project-context": {
+      "version": "1.0.0",
+      "release": "project-context-1.0.0.zip",
+      "sha256": "b2c9cb9c35a6b007c4f455ee72c939b72c8a38fa785d741d3f14b3488f50427a",
+      "schema": 2
+    },
+    "project-flow": {
+      "version": "1.0.0",
+      "release": "project-flow-1.0.0.zip",
+      "sha256": "ea2aebcddc14ec3c792a664a22fc0b88b855daa963b79ab52086621529f93472"
+    },
+    "redteam-ops": {
+      "version": "1.0.0",
+      "release": "redteam-ops-1.0.0.zip",
+      "tree_sha256": "8d95f3b12e1b4c4a0988550094f1de378a6b74b3c121108c588a43338baa3bb6"
+    },
+    "hermes-plus-plus": {
+      "version": "1.0.0",
+      "release": "hermes-plus-plus-1.0.0.zip",
+      "tree_sha256": "83846cdfe06075f8fee0fa7612a98ac223982cac5d8aa9deed7e02f6193256f8"
+    }
+  },
+  "codex": {
+    "version": "0.177.3-win32-x64",
+    "enabled": false,
+    "location": "%LOCALAPPDATA%/HermesAugmentor/codex-0.177.3",
+    "url": "https://registry.npmjs.org/@openai/codex/-/codex-0.177.3-win32-x64.tgz",
+    "integrity": "sha512-g/Z110M+NO7JN0xbQlGmR5WnTWIDSmzReURfSeJ6T7SW96DLQfvYF4GWL8Bh6asHrnAIlUYHugz44W9AFswIfg==",
+    "extract_only_from": "package/vendor/x86_64-pc-windows-msvc/",
+    "sha256": {
+      "bin/codex.exe": "93964f27dbf1e66e88abb933a8dc31e8e8985228ed3a12d001edff8753d082c2",
+      "codex-package.json": "34bfe90d12bfefebf12fa94d78012507a6eb8fd35ff27bc482c46346585b2a64",
+      "codex-resources/codex-command-runner.exe": "9aa6ab77e945255b7043502b7b93c4fb751f2122a58fcd9902daefa0a1cc61eb",
+      "codex-resources/codex-windows-sandbox-setup.exe": "2c8ea61ade30c190a8ee1b1d44751581210736e94dce872ad6416640db99f2df"
+    },
+    "layout_notes": "Preserve bin and codex-resources, create empty codex-path. Native proposal CLI only. Voice, code mode and bundled search not installed. Sandbox setup was not invoked."
+  },
+  "launcher_sha256": {
+    "augmentor.cmd": "468a55dc2577479bfaa10d66851785035303170a95b2534ff7487227c664fcf3",
+    "augmentor_lifecycle.py": "74c49da228c6fdd6020122e68b93cd885bf0d5d40663dd497a010eae68328842"
+  },
+  "launcher": {
+    "entry": "augmentor.cmd (Windows) -> augmentor_lifecycle.py",
+    "python": "%LOCALAPPDATA%\\hermes\\tools\\python-3.14.9+20261021-win32-x64\\python.exe -I -B",
+    "verbs": [
+      "health",
+      "status",
+      "diagnose",
+      "compat",
+      "start",
+      "stop",
+      "backup",
+      "update",
+      "disable",
+      "enable",
+      "uninstall",
+      "restore",
+      "codex-check"
+    ],
+    "isolation": "HERMES_HOME=<disposable copy> + AUGMENTOR_ISOLATED=1 (name must contain trial/isolated/rehearsal)",
+    "confirmation_env": "AUGMENTOR_CONFIRM=REMOVE-AUGMENTOR (required for every --execute mutation)",
+    "state_changing_verbs_refuse_in_worker_sessions": true,
+    "redaction": "Best effort only; logs, snapshots and status are private.",
+    "never_does": [
+      "kill any process",
+      "stop the gateway service",
+      "auto-apply updates",
+      "enable or disable anything without the confirmation token",
+      "overwrite a changed config.yaml",
+      "remove plugin-data, boards, the shop project, credentials or user data"
+    ]
+  }
+}

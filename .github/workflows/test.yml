@@ -1,0 +1,62 @@
+name: Offline tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  portable:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11', '3.14']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    # Fixed test commands only; no event or pull-request text enters a shell.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Package boundaries and host pin (no Hermes needed)
+        run: python -IB -X utf8 windows/test_baseline.py
+      - name: Fresh staging and refusal to overwrite
+        run: python -IB -X utf8 tools/test_stage.py
+      - name: Preserve caller files during fresh-copy checks
+        run: python -IB -X utf8 tools/test_host_copy.py
+      - name: Skill installer
+        run: python -IB -X utf8 tools/test_install_skill.py
+      - name: Release contract (pins, docs, skills, checksums)
+        run: python -IB -X utf8 -W error tools/release_check.py
+      - name: Context
+        working-directory: flow/upstream
+        run: python -B -W error -m unittest discover -s tests -v
+      - name: Flow
+        working-directory: flow
+        run: python -B -W error -m unittest discover -s tests -v
+      - name: Red-team policy, probes and permits
+        working-directory: redteam
+        run: python -IB -X utf8 -W error -m unittest discover -s tests -v
+      - name: Red-team hermetic worker-context check
+        working-directory: redteam
+        env:
+          HERMES_KANBAN_TASK: t_ci
+          HERMES_KANBAN_WORKSPACE: /tmp/ci-worker
+          HERMES_DELEGATED_CHILD_CONTEXT: '1'
+        run: python -IB -X utf8 -W error -m unittest discover -s tests -v
+      - name: Hermes+++ mode orchestrator
+        working-directory: modes
+        run: python -IB -X utf8 -W error -m unittest discover -s tests -v
+      - name: Hermes+++ hermetic worker-context check
+        working-directory: modes
+        env:
+          HERMES_KANBAN_TASK: t_ci
+          HERMES_KANBAN_WORKSPACE: /tmp/ci-worker
+          HERMES_DELEGATED_CHILD_CONTEXT: '1'
+        run: python -IB -X utf8 -W error -m unittest discover -s tests -v
+      - name: Disposable search and resume demo
+        run: python -B flow/upstream/demo.py

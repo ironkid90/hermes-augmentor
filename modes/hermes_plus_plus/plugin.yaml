@@ -1,0 +1,11 @@
+name: hermes-plus-plus
+version: "1.0.0"
+author: Hermes Augmentor maintainers
+description: "Macro operating modes for Hermes: automatic MOA advisor panels, a sovereign Shannon 3.5 cybersecurity director with a quantified fact ledger, and a hierarchical long-horizon SWE team."
+provides_tools:
+  - framework_mode
+  - xurcroh_state
+  - shannon_director
+provides_hooks:
+  - pre_llm_call
+python_dependencies: []

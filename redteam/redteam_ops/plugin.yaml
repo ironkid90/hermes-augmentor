@@ -1,0 +1,8 @@
+name: redteam-ops
+version: "1.0.0"
+author: Hermes Augmentor maintainers
+description: "Explicitly authorized, expiring and rate-limited pentest probes with one-use operator permits and redacted evidence. Loopback lab only by default."
+provides_tools:
+  - redteam_ops
+provides_hooks: []
+python_dependencies: []

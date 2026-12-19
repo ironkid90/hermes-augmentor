@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "slot": "work",
+  "retention_days": 30,
+  "budget": 2048,
+  "projects": {
+    "shop": {
+      "root": "C:/Work/shop",
+      "board": "default",
+      "tools": "append",
+      "metadata_only": false,
+      "files": [
+        "README.md",
+        "src/pricing.py"
+      ],
+      "tasks": {
+        "t_12345678": "C:/Work/shop/.worktrees/t_12345678"
+      }
+    }
+  }
+}

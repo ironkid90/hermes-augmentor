@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "engagements": {
+    "local-lab": {
+      "description": "Operator-owned services on this computer only",
+      "network": "loopback",
+      "authorized": true,
+      "authorization_ref": "local-operator-owned-loopback-lab",
+      "not_after": "2027-01-15T23:59:59Z",
+      "targets": ["127.0.0.1", "::1", "localhost"],
+      "ports": [80, 443, 8000, 8080],
+      "paths": ["/", "/search", "/login"],
+      "modules": ["tcp", "http", "tls", "sqli", "xss"],
+      "parameters": ["q", "id", "search"],
+      "rate_per_second": 2,
+      "max_requests": 16,
+      "timeout": 3,
+      "max_body_bytes": 16384,
+      "auto_probe": true,
+      "tls_verify": false
+    },
+    "external-example-disabled": {
+      "description": "Copy to a new ID only after recording written authorization",
+      "network": "public",
+      "authorized": false,
+      "authorization_ref": "replace-with-private-authorization-reference",
+      "not_after": "2027-01-15T23:59:59Z",
+      "targets": ["example.com"],
+      "ports": [443],
+      "paths": ["/"],
+      "modules": ["http", "tls"],
+      "parameters": ["q"],
+      "rate_per_second": 1,
+      "max_requests": 4,
+      "timeout": 5,
+      "max_body_bytes": 16384,
+      "auto_probe": false,
+      "tls_verify": true
+    }
+  }
+}

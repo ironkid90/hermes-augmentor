@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "default_mode": "moa",
+  "network": {
+    "allowed_platforms": ["cli", "tui", "desktop", "local", ""]
+  },
+  "providers": {
+    "orcarouter": {
+      "base_url": "https://api.orcarouter.ai/v1",
+      "key_env": "ORCAROUTER_API_KEY"
+    },
+    "tokenrouter": {
+      "base_url": "https://api.tokenrouter.com/v1",
+      "key_env": "HERMES_PROVIDER_TOKENROUTER_F043DF95_API_KEY"
+    },
+    "shannon": {
+      "base_url": "https://api.shannon-ai.com/v1",
+      "key_env": "SHANNON_API_KEY"
+    },
+    "nvidia": {
+      "base_url": "https://integrate.api.nvidia.com/v1",
+      "key_env": "NVIDIA_API_KEY"
+    }
+  },
+  "modes": {
+    "moa": {
+      "min_chars": 40,
+      "reference_timeout": 30,
+      "max_output_tokens": 450,
+      "context_chars": 6000,
+      "panel": [
+        {
+          "label": "ds-flash-1214",
+          "provider": "tokenrouter",
+          "model": "deepseek/deepseek-v4.1-flash-1214-free",
+          "role": "generalist workhorse and implementation strategist",
+          "fallbacks": [
+            {"provider": "tokenrouter", "model": "deepseek/deepseek-v4.1-flash-1017-free"}
+          ]
+        },
+        {
+          "label": "ds-flash-1017",
+          "provider": "tokenrouter",
+          "model": "deepseek/deepseek-v4.1-flash-1017-free",
+          "role": "fact-checker, edge-case hunter and planner",
+          "fallbacks": [
+            {"provider": "tokenrouter", "model": "deepseek/deepseek-v4.1-flash-1214-free"}
+          ]
+        },
+        {
+          "label": "qwen-analyst",
+          "provider": "nvidia",
+          "model": "qwen/qwen4-35b-a3b",
+          "role": "alternative architecture and independent verification",
+          "fallbacks": [
+            {"provider": "nvidia", "model": "stepfun-ai/step-5-preview"},
+            {"provider": "nvidia", "model": "nvidia/nemotron-3.5-lightning-30b-a3b"}
+          ]
+        },
+        {
+          "label": "nemotron-analyst",
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3-ultra-550b-a55b",
+          "role": "deep reasoning and risk-focused cross-check",
+          "fallbacks": [
+            {"provider": "nvidia", "model": "stepfun-ai/step-5-preview"},
+            {"provider": "nvidia", "model": "nvidia/nemotron-3.5-lightning-30b-a3b"}
+          ]
+        }
+      ]
+    },
+    "shannon": {
+      "auto_brief": true,
+      "timeout": 45,
+      "max_output_tokens": 1800,
+      "max_verdict_chars": 8000,
+      "max_context_messages": 6,
+      "max_facts": 16,
+      "director": {
+        "provider": "shannon",
+        "model": "shannon-3.5",
+        "reasoning_effort": "high"
+      }
+    },
+    "swe": {
+      "roles": [
+        {
+          "route": "astra-ceo",
+          "title": "CEO - Frontier Architect",
+          "provider": "openai-codex",
+          "model": "gpt-6.3-astra",
+          "reasoning_effort": "xhigh",
+          "duty": "Major architecture, high-risk tradeoffs and direction. Give complete context once; limited quota means no routine calls."
+        },
+        {
+          "route": "sol-manager",
+          "title": "Higher Management / Advisor",
+          "provider": "openai-codex",
+          "model": "gpt-6.2-sol",
+          "reasoning_effort": "high",
+          "duty": "Milestone decomposition, task assignment, plan critique, memory/MCP/context optimization and review."
+        },
+        {
+          "route": "gemini-manager",
+          "title": "Middle Management / Research Lead",
+          "provider": "tokenrouter",
+          "model": "google/gemini-3.8-flash",
+          "reasoning_effort": "high",
+          "duty": "Online research, external docs/APIs, interface specifications and cross-team coordination."
+        },
+        {
+          "route": "kimi-senior",
+          "title": "Senior Engineer",
+          "provider": "nvidia",
+          "model": "moonshotai/kimi-k3.1-pro",
+          "reasoning_effort": "high",
+          "duty": "Hard design, cross-cutting implementation, technical review and correction of weak worker output."
+        },
+        {
+          "route": "ds-worker-1",
+          "title": "Ground Soldier A",
+          "provider": "tokenrouter",
+          "model": "deepseek/deepseek-v4.1-flash-1214-free",
+          "reasoning_effort": "high",
+          "duty": "Parallel implementation, code reading, tests and mechanical fixes on disjoint paths."
+        },
+        {
+          "route": "ds-worker-2",
+          "title": "Ground Soldier B",
+          "provider": "tokenrouter",
+          "model": "deepseek/deepseek-v4.1-flash-1017-free",
+          "reasoning_effort": "high",
+          "duty": "Second parallel worker for independent slices, regression tests and verification."
+        }
+      ]
+    }
+  }
+}
