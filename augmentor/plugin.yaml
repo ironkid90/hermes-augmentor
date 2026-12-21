@@ -1,0 +1,8 @@
+name: augmentor
+version: "2.0.0"
+author: Hermes Augmentor
+description: "Hermes Desktop and CLI Augmentor with atomic lifecycle, context checkpoints, profile memory boundaries, tool preflight, model-echo protection, health breakers, and durable evidence-gated plans."
+provides_tools:
+  - augmentor
+provides_hooks: []
+python_dependencies: []

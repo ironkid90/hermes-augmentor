@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-21 · Hermes Augmentor v2 hardening
+
+- Add the unified `augmentor/` Desktop and CLI plugin with atomic lifecycle operations, context checkpoints, profile memory boundaries, tool/schema guards, strict model-echo validation, transient-provider retries, corruption quarantine, stale gateway detection and fail-closed approval timeouts.
+- Add 50-test top-level regression coverage, including empty HTTP 200 responses, 429/502/503 retry behavior, corrupt JSON/SQLite recovery, Windows/MSYS paths, stale locks and cross-profile memory writes.
+- Add [v2 readiness evidence](docs/V2-READINESS.md) and keep the existing Project Context, Project Flow, Red-team Ops and Hermes+++ payloads unchanged.
+
 ## 2026-12-17 · Lessons baked in, Hermes+++ packaged, Agent 1.0.6 baseline
 
 - Add [curated lessons learned](docs/LESSONS-LEARNED.md), the auto-discovered `augmentor-playbook` skill (offered when `project_flow` + `project_context` toolsets are enabled and preloaded by `start` with `project-flow:guide`), and the `augmentor-launcher-selftests` skill. `augmentor.cmd start` requires and preloads the playbook; health reports its status.

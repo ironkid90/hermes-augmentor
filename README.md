@@ -58,6 +58,28 @@ The model proposes. The human reviews the current digest, decides whether to par
 
 `flow/project_flow/`, `flow/upstream/project_context/`, `redteam/redteam_ops/` and `modes/hermes_plus_plus/` are the four installation payloads. `skills/` holds the auto-discovered Hermes skills; `tools/install_skill.py` installs or updates them and `tools/release_check.py` verifies the release contract. The `upstream` directory preserves the companion layout used by the integration tests. `windows/tests/` is a host-specific regression kit, not CI code. `tools/stage.py` prepares reviewed files in a **new** directory without modifying Hermes. `tools/test-windows.ps1` is the native PowerShell runner; `flow/run-host.sh` remains available for Git Bash users.
 
+## Hermes Augmentor v2 native plugin
+
+The repository also contains the unified, stdlib-only `augmentor/` package for
+Hermes Desktop and CLI integration. It provides atomic profile-scoped install,
+upgrade, uninstall and repair operations, context checkpoints and handoffs,
+Option-A memory boundaries, tool/schema preflight, strict model-echo checks,
+transient-provider retries, corruption quarantine and fail-closed approvals.
+
+Install or repair one profile with:
+
+```powershell
+python -B -m augmentor.plugin_installer install --home "$env:LOCALAPPDATA\hermes" --repair
+```
+
+Run the unified regression suite with:
+
+```powershell
+python -B -m unittest discover -s tests
+```
+
+The v2 readiness record is in [docs/V2-READINESS.md](docs/V2-READINESS.md).
+
 ## License
 
 Original work: [MIT](LICENSE). Retain [third-party notices](THIRD_PARTY_NOTICES.md), including the two MIT attributions in [Project Context](flow/upstream/project_context/NOTICE). Independent community project; not an official Hermes release.
