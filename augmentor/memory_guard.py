@@ -31,8 +31,20 @@ def profile_name(profile_dir: str | os.PathLike) -> str:
 class MemoryGuard:
     def __init__(self, profile_dir: str | os.PathLike, *, owner: str | None = None, ledger_path: str | os.PathLike | None = None):
         self.profile = normalize_path(profile_dir).resolve()
-        self.owner = owner or profile_name(self.profile)
         self.ledger = normalize_path(ledger_path).resolve() if ledger_path else None
+        # In multiplexed Hermes hosts the plugin process may receive a generic
+        # home. The profile-scoped ledger is authoritative for memory ownership.
+        if owner is None and self.ledger:
+            parts = list(self.ledger.parts)
+            try:
+                idx = next(i for i, part in enumerate(parts) if part.casefold() == "profiles")
+                if idx + 1 < len(parts):
+                    scoped = Path(*parts[:idx + 2])
+                    if scoped.exists():
+                        self.profile = scoped.resolve()
+            except (StopIteration, OSError, ValueError):
+                pass
+        self.owner = owner or profile_name(self.profile)
         self.policy = PROFILE_POLICIES.get(self.owner, PROFILE_POLICIES["default"])
 
     def allowed(self, target: str | os.PathLike) -> bool:

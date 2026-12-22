@@ -13,7 +13,46 @@ DEFAULT_MODEL = "gemini-4-neon"
 
 
 def _profile_dir() -> Path:
-    return Path(os.environ.get("HERMES_HOME") or (Path.home() / ".hermes"))
+    """Resolve the active profile even when the plugin host strips HERMES_HOME."""
+    explicit = os.environ.get("HERMES_HOME")
+    if explicit:
+        candidate = Path(explicit).expanduser()
+        if candidate.exists():
+            return candidate
+    # Hermes plugin hosts expose profile-scoped storage even when subprocess
+    # environment variables are sanitized. Derive the profile from that path.
+    try:
+        from plugins.plugin_storage import plugin_data_dir  # type: ignore
+        storage = Path(plugin_data_dir("augmentor")).expanduser().resolve()
+        # plugin_data_dir always returns <profile>/plugin-data/augmentor.
+        candidate = storage.parent.parent
+        if storage.parent.name.lower() == "plugin-data" and candidate.exists():
+            return candidate
+    except Exception:
+        pass
+    try:
+        from hermes_constants import get_process_hermes_home  # type: ignore
+        process_home = Path(get_process_hermes_home()).expanduser()
+        if process_home.exists():
+            return process_home
+    except Exception:
+        pass
+    return Path.home() / ".hermes"
+
+
+def _effective_profile_dir() -> Path:
+    """Prefer the profile encoded by Hermes plugin storage over a host fallback."""
+    profile = _profile_dir()
+    try:
+        from plugins.plugin_storage import plugin_data_dir  # type: ignore
+        storage = Path(plugin_data_dir("augmentor")).expanduser().resolve()
+        # plugin_data_dir always returns <profile>/plugin-data/augmentor.
+        candidate = storage.parent.parent
+        if storage.parent.name.lower() == "plugin-data" and candidate.exists():
+            return candidate
+    except Exception:
+        pass
+    return profile
 
 
 def _data_dir() -> Path:
@@ -111,7 +150,7 @@ def handle(args: dict, **kwargs) -> str:
                                         metadata=args.get("metadata") or {})
             return json.dumps(result, indent=2)
         if op in {"memory_status", "memory_write"}:
-            guard = memory_guard.MemoryGuard(_profile_dir(), owner=args.get("owner"), ledger_path=_data_dir() / "ledger.db")
+            guard = memory_guard.MemoryGuard(_effective_profile_dir(), owner=args.get("owner"), ledger_path=_data_dir() / "ledger.db")
             if op == "memory_status":
                 return json.dumps(guard.status(), indent=2)
             target = args.get("path") or str(_data_dir() / "memory.json")

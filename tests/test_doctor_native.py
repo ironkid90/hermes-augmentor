@@ -159,6 +159,24 @@ class NativeToolTests(unittest.TestCase):
         self.assertEqual(snap["counts"].get("done"), 1)
         self.assertEqual(snap["counts"].get("blocked"), 1)
 
+    def test_profile_dir_uses_plugin_storage_when_host_strips_home(self):
+        import types
+        old_home = os.environ.pop("HERMES_HOME", None)
+        old_module = sys.modules.get("plugins.plugin_storage")
+        module = types.ModuleType("plugins.plugin_storage")
+        module.plugin_data_dir = lambda name: str(self.home / "plugin-data" / name)
+        (self.home / "plugins").mkdir(exist_ok=True)
+        sys.modules["plugins.plugin_storage"] = module
+        try:
+            self.assertEqual(native._profile_dir(), self.home)
+        finally:
+            if old_home is not None:
+                os.environ["HERMES_HOME"] = old_home
+            if old_module is None:
+                sys.modules.pop("plugins.plugin_storage", None)
+            else:
+                sys.modules["plugins.plugin_storage"] = old_module
+
     def test_brief_validation(self):
         ctx = self.Ctx()
         native.register(ctx)
