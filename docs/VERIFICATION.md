@@ -1,5 +1,18 @@
 # Verification record · 17 December 2026
 
+## DeepSeek Harness (DSH) bundle verification · 22 December 2026
+
+**Scope:** Windows 11 x64, DeepSeek Harness `0.3.0-rc.4` (`desktop` profile), Node.js `v26.15.0`, `@playwright/mcp` `0.0.88` with local Google Chrome.
+
+| Check | Observed |
+| --- | --- |
+| Bundle syntax & unit suite | All 8 JS files pass `node --check`; `node --test dsh-bundle/hermes-augmentor/tests/augmentor.test.js` passes 3/3 suites (Context indexing/staleness/CAS/secret filter, Flow disjoint writes/single sink/human-gated lifecycle/cancelled-retry refusal, Mode classification/short explicit SWE trigger/fact ledger/subagent `ctx.sessions` guard). |
+| Live DSH profile install | Installed via `plugin_manager` `install_bundle` (`application: applied`, zero warnings) with `engines.dsh: "^0.3.0-rc.4"`. |
+| Live Cordis & tool checks | Verified `include:hermes-augmentor`, `include:mcp-server-playwright`, all 4 tools (`augmentor_context`, `augmentor_flow`, `augmentor_mode`, `augmentor_facts`), 4 bundled skills, live `conversation.composer.dock` occupant (`hermes-augmentor-badge`), and on-demand Playwright MCP tool loading (`browser_tabs` + `browser_close`). |
+| Independent UX review | Subagent review verified theme tokens, self-contained SVGs, and flow clarity; caught 3 issues (retry on cancelled flow, short explicit SWE prompt length gate, `ctx.sessions` lookup for subagent guard) which were fixed, recomposed, and re-verified. Rendered visual layout in the authenticated Web GUI remains to be visually confirmed by the operator. |
+
+## Hermes Agent 1.0.6 baseline · 17 December 2026
+
 **Scope:** one Windows 11 x64 PC, Hermes Desktop **2026.8397.2045.0**, Hermes Agent **1.0.6 stable**
 (`install-stamp.json` ref `bfc3c81caa2837c53baa6930c3c9a458b1c0acc0`), managed Python 3.14.9 and
 SQLite 3.53.1 with FTS5. The registered package was confirmed with

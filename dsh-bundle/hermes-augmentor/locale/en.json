@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Hermes Augmentor",
+    "description": "Adds Hermes Augmentor orchestration to DeepSeek Harness: scoped project context search and checkpoints (augmentor_context), human-gated multi-agent DAG workflows (augmentor_flow and /pflow), MoA/SWE/Cyber mode routing and a quantified fact ledger (augmentor_mode, augmentor_facts, and /mode), four bundled operator skills, a subtle status pill below the composer, and an on-demand Playwright browser MCP server using Chrome. Local state is saved under .hermes-augmentor in your profile directory and is preserved when the bundle is disabled; disabling removes the tools, slash commands, skills, badge, and Playwright MCP connection.",
+    "detail": "docs/DETAIL.md"
+  }
+}

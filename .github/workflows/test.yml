@@ -62,3 +62,30 @@ jobs:
         run: python -IB -X utf8 -W error -m unittest discover -s tests -v
       - name: Disposable search and resume demo
         run: python -B flow/upstream/demo.py
+
+  dsh-bundle:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax-check DSH bundle JS files
+        run: |
+          node --check dsh-bundle/hermes-augmentor/index.js
+          node --check dsh-bundle/hermes-augmentor/client.js
+          node --check dsh-bundle/hermes-augmentor/src/storage.js
+          node --check dsh-bundle/hermes-augmentor/src/router.js
+          node --check dsh-bundle/hermes-augmentor/src/context-engine.js
+          node --check dsh-bundle/hermes-augmentor/src/flow-engine.js
+          node --check dsh-bundle/hermes-augmentor/src/mode-engine.js
+          node --check dsh-bundle/hermes-augmentor/tests/augmentor.test.js
+      - name: Run DSH bundle unit tests
+        run: node --test dsh-bundle/hermes-augmentor/tests/augmentor.test.js

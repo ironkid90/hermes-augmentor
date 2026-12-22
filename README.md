@@ -12,6 +12,7 @@ Hermes Augmentor pairs four pinned local plugins (Project Context, Project Flow,
 | Hermes+++ 1.0.0 | Local-operator MoA, Shannon cyber and SWE role routing with a pre-LLM panel, explicit fallback chains and a guide skill (`hermes-plus-plus`). Worker/delegated/cron/messaging contexts are refused. | [Settings](modes/settings.example.json) · [Guide skill](modes/hermes_plus_plus/SKILL.md) |
 | Permanent skills | `augmentor-playbook` (auto-offered with the Augmentor toolsets and preloaded by `start`) and `augmentor-launcher-selftests` encode operator, Kanban and release lessons. | [Lessons learned](docs/LESSONS-LEARNED.md) · [Skills](skills/augmentor-playbook/SKILL.md) |
 | Windows launcher | Checks the active Desktop or explicitly selected profile, opens local shop chat and provides maintenance commands. | [Lifecycle](windows/LIFECYCLE.md) · [Version manifest](windows/versions.json) |
+| DeepSeek Harness bundle 1.0.0 | Native DSH (`^0.3.0-rc.4`) plugin bundle (`@local/hermes-augmentor`) adding `augmentor_context`, `augmentor_flow` + `/pflow`, `augmentor_mode`/`augmentor_facts` + `/mode`, four bundled skills, a composer badge, and on-demand Playwright MCP. | [DSH guide](docs/DSH-PLUGIN.md) · [Bundle README](dsh-bundle/hermes-augmentor/README.md) |
 
 **Compatibility:** Windows 11 x64, Hermes Agent 1.0.6 stable (commit `bfc3c81`), Desktop 2026.8397.2045.0 and managed Python 3.14.9 for the launcher. Portable plugin tests require Python 3.11+ and SQLite 3.24+. FTS5 is optional. Other host versions need their own rehearsal. [What was verified](docs/VERIFICATION.md) distinguishes offline tests from live acceptance.
 
@@ -52,6 +53,7 @@ The model proposes. The human reviews the current digest, decides whether to par
 ## Repository map
 
 - [Architecture and trust boundaries](docs/ARCHITECTURE.md) · [Configuration](docs/CONFIGURATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [DeepSeek Harness (DSH) bundle guide](docs/DSH-PLUGIN.md) · [DSH bundle source](dsh-bundle/hermes-augmentor/README.md)
 - [Curated lessons learned](docs/LESSONS-LEARNED.md) · [Permanent playbook skill](skills/augmentor-playbook/SKILL.md) · [Launcher self-test skill](skills/augmentor-launcher-selftests/SKILL.md)
 - [Recovery and maintenance](windows/LIFECYCLE.md) · [Acceptance plan](docs/ACCEPTANCE.md) · [Blank results sheet](acceptance/results.example.csv)
 - [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [Publication checklist](docs/PUBLISHING.md)
@@ -79,6 +81,18 @@ python -B -m unittest discover -s tests
 ```
 
 The v2 readiness record is in [docs/V2-READINESS.md](docs/V2-READINESS.md).
+
+## DeepSeek Harness (DSH) plugin bundle
+
+For DeepSeek Harness (`^0.3.0-rc.4`), install the local bundle at `dsh-bundle/hermes-augmentor/` via **Plugins → Add plugin** or `plugin_manager` (`install_bundle`). It exposes `augmentor_context`, `augmentor_flow` + `/pflow`, `augmentor_mode` + `augmentor_facts` + `/mode`, four bundled skills, an ambient composer dock badge, and an on-demand Playwright browser MCP server (`playwright`).
+
+Run the DSH bundle unit test suite with Node.js 20+:
+
+```powershell
+node --test dsh-bundle/hermes-augmentor/tests/augmentor.test.js
+```
+
+See [docs/DSH-PLUGIN.md](docs/DSH-PLUGIN.md) for installation, configuration, role routing, trust boundaries, and daily upgrade-compatibility checks.
 
 ## License
 

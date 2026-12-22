@@ -118,3 +118,7 @@ Inspect each result before continuing. Expect `Hermes Agent v1.0.6 - stable`, al
 ## Upgrades, rollback and removal
 
 Do not copy the repository over the installation. Rehearse on a disposable profile, compare code, migrations and configuration, back up, then follow [Lifecycle](../windows/LIFECYCLE.md). For a failed **new** install, keep an inventory of what actually changed. Disable only the registrations just added and compare against the pre-install list. Preserve settings, data, board and project until the owner validates recovery. Restore launcher files together from one matching backup. Never delete the entire plugins or profile directory. [Troubleshooting](TROUBLESHOOTING.md) covers version drift and incomplete installs.
+
+## DeepSeek Harness (DSH) installation
+
+To install the native DeepSeek Harness bundle instead of (or alongside) the Hermes Python plugins, point DSH **Plugins → Add plugin** (or `plugin_manager` `install_bundle`) at `<repo>/dsh-bundle/hermes-augmentor`. Full setup, Playwright MCP prerequisites, and upgrade-compatibility automation are documented in [docs/DSH-PLUGIN.md](DSH-PLUGIN.md).

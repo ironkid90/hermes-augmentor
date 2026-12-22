@@ -1,0 +1,21 @@
+- insert:
+    - id: hermes-augmentor
+      name: '@local/hermes-augmentor'
+      config:
+        defaultMode: moa
+        minPanelChars: 40
+        maxContextBudgetBytes: 8192
+        maxParallelJobs: 2
+    - id: mcp-server-playwright
+      name: '@deepseek-ai/dsh-mcp-manager/server'
+      config:
+        serverName: playwright
+        transport: stdio
+        command: npx.cmd
+        args:
+          - '-y'
+          - '@playwright/mcp@latest'
+          - '--browser'
+          - 'chrome'
+        startupTimeoutMs: 60000
+        toolLoading: on-demand

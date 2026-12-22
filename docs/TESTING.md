@@ -36,6 +36,7 @@ python -IB -X utf8 windows/test_baseline.py
 (cd flow && python -B -W error -m unittest discover -s tests -v)
 (cd redteam && python -IB -X utf8 -W error -m unittest discover -s tests -v)
 (cd modes && python -IB -X utf8 -W error -m unittest discover -s tests -v)
+node --test dsh-bundle/hermes-augmentor/tests/augmentor.test.js
 ```
 
 PowerShell alternative for the file inventory:

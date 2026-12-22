@@ -35,6 +35,7 @@ trusted local chat -- project_context_read -----+--- bounded evidence
 | Who may run security probes? | Red-team Ops `native.py`, `policy.py`, `engine.py` | Local-operator-only tool; exact scope, expiry, rate/request caps, serialized runs, one-use permits for non-loopback targets, redacted evidence. |
 | Who chooses model roles or MoA advice? | Hermes+++ `native.py`, `router.py`, `client.py`, `state.py` | Local-operator-only tool and `/mode` command; worker/delegated/cron/messaging refusal, bounded timeout/retries, explicit fallback chains, role facts in a local store. Model output is advice, not approval. |
 | Who checks installed files? | `windows/augmentor_lifecycle.py` | Desktop-active or explicit profile, CLI profile identity, local plugin data, release fingerprints, approvals, playbook skill presence and version checks. Board idleness is a best-effort local observation, not a lock. |
+| How does the DeepSeek Harness port work? | `dsh-bundle/hermes-augmentor/` (`index.js`, `client.js`, `src/*.js`) | Native DSH bundle (`^0.3.0-rc.4`) storing atomic JSON state under `$DSH_PROFILE_DIR/.hermes-augmentor/`. Enforces human `/pflow` approval/acceptance gates, `ctx.sessions` delegated-subagent guards, secret filters, and on-demand Playwright MCP via `dsh-mcp-manager`. See [DSH Plugin](DSH-PLUGIN.md). |
 
 ## Failure and recovery model
 

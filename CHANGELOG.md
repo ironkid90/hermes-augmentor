@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-22 · DeepSeek Harness (DSH) plugin bundle
+
+- Add the native DeepSeek Harness bundle (`dsh-bundle/hermes-augmentor/`, `@local/hermes-augmentor`, `engines.dsh: "^0.3.0-rc.4"`) bringing Hermes Augmentor orchestration directly into DSH Desktop/Web profiles without external npm runtime dependencies.
+- Register four Host tools (`augmentor_context`, `augmentor_flow`, `augmentor_mode`, `augmentor_facts`), two operator-only slash commands (`/pflow`, `/mode`), four bundled skills (`augmentor-playbook`, `augmentor-flow`, `augmentor-modes`, `augmentor-cua-browser`), a `conversation.composer.dock` Web UI pill (`client.js`), custom SVG icon/detail artwork, and an on-demand Playwright MCP server row (`@playwright/mcp@latest --browser chrome`).
+- Harden the DSH bundle after independent UX review: enforce `proj.phase === 'running'` and `!proj.paused` on `/pflow retry`, allow short explicit SWE triggers (`"use the team"`), and check delegated subagent identity through `ctx.sessions.get(agent.id)`.
+- Add Node.js unit tests (`dsh-bundle/hermes-augmentor/tests/augmentor.test.js`), CI coverage (`.github/workflows/test.yml`), and comprehensive documentation ([docs/DSH-PLUGIN.md](docs/DSH-PLUGIN.md), README, Architecture, Configuration, Install, Testing, Verification, and Security).
+
 ## 2026-12-21 · Hermes Augmentor v2 hardening
 
 - Add the unified `augmentor/` Desktop and CLI plugin with atomic lifecycle operations, context checkpoints, profile memory boundaries, tool/schema guards, strict model-echo validation, transient-provider retries, corruption quarantine, stale gateway detection and fail-closed approval timeouts.

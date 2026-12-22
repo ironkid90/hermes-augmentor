@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <path d="M18 7L27 12.2V22.6L18 27.8L9 22.6V12.2L18 7Z" stroke="url(#ha-hex-grad)" stroke-width="2.2" stroke-linejoin="round" />
+  <path d="M18 12.2L22.6 14.9V20.1L18 22.8L13.4 20.1V14.9L18 12.2Z" fill="url(#ha-core-grad)" />
+  <path d="M18 7V12.2M27 12.2L22.6 14.9M27 22.6L22.6 20.1M18 27.8V22.8M9 22.6L13.4 20.1M9 12.2L13.4 14.9" stroke="url(#ha-hex-grad)" stroke-width="1.6" stroke-linecap="round" />
+  <circle cx="18" cy="7" r="2.1" fill="#41E1AC" />
+  <circle cx="27" cy="22.6" r="2.1" fill="#658EFF" />
+  <circle cx="9" cy="22.6" r="2.1" fill="#658EFF" />
+  <defs>
+    <linearGradient id="ha-hex-grad" x1="9" y1="7" x2="27" y2="28" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#41E1AC" />
+      <stop offset="0.55" stop-color="#658EFF" />
+      <stop offset="1" stop-color="#4A65E8" />
+    </linearGradient>
+    <linearGradient id="ha-core-grad" x1="13" y1="12" x2="23" y2="23" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#67C7FE" />
+      <stop offset="1" stop-color="#4A65E8" />
+    </linearGradient>
+  </defs>
+</svg>

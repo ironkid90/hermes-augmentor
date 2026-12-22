@@ -25,6 +25,10 @@ files must never contain keys. Keep MoA/Shannon/SWE routes explicit, verify mode
 smoke call before trusting a chain, and remove retired or paid escape fallbacks. Live routing edits
 are reviewed patches made with idle writers and a backup, not improvised from a worker card.
 
+## DeepSeek Harness (DSH) bundle boundary
+
+The DSH bundle (`dsh-bundle/hermes-augmentor/`) preserves the same operator-first boundaries: models can only propose DAG plans and submit outputs, while `/pflow` human slash commands own approval, wave release, inspection, acceptance, retry, and cancellation. Delegated subagents are verified via `ctx.sessions` and refused from drafting top-level flows or reclassifying root session mode. The bundled Playwright MCP server runs on demand (`toolLoading: on-demand`) and must never be used to enter personal passwords, 2FA codes, or payment credentials.
+
 ## Maintenance and retention
 
 Pause admissions and stop writers; check actual boards and processes. Backup/restore is neither transactional nor a safe way to ingest someone else's files. Keep verified copies private and protected by appropriate filesystem permissions and encryption. A colocated checksum is not an authenticity guarantee. Confirm restored state and remove only owned test data. Plugin retention or record deletion does not purge filesystem remnants, provider logs, other stores or copies. See [Lifecycle](windows/LIFECYCLE.md).
