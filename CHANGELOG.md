@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-26 · Windows Agent 1.0.8 baseline
+
+- Rehearse and move the Windows launcher baseline to Hermes Agent 1.0.8 stable / Desktop 2026.8478.2506.0 (ref `a6a7059`): all four pinned 1.0.0 plugins validate and pass Plugin Doctor on the registered package; the isolated disposable-copy rehearsal accepted `health` and `start`, while the previous 1.0.6 pin still refused. `REHEARSED_AGENT`, `versions.json`, independent tests, lifecycle docs and both launcher hashes are synchronized.
+- Keep the strict host gate and approval guards unchanged; other Agent releases still warn on `health`/`compat` and refuse `start`.
+
+## 2026-12-26 · Desktop plugin and auto-mode parity
+
+- Make Hermes+++ work from Hermes Desktop operator chats: accept the `desktop`/`gui` session surfaces, map `gui` onto the configured `desktop` network policy, and canonicalize Desktop gateway keys (`agent:<profile>:local:dm:local-…`) and durable `local-…` ids to one state row (legacy full-key rows are adopted on first use).
+- Ensure the Augmentor plugin installer adds `augmentor` to existing `platform_toolsets.cli` and `known_plugin_toolsets.cli` lists so Hermes Desktop and CLI load its tools in auto mode without rewriting unrelated toolsets. Add a stdlib YAML fallback so `augmentor.hygiene` works with the pinned launcher Python without PyYAML, close proxy HTTP error responses, and skip live-proxy assertions cleanly when the gateway is scheduling-limited.
+- Add regression coverage for Desktop `/mode`, auto-mode resume, `gui` network policy, installer toolset lists, and hygiene parsing without PyYAML.
+
 ## 2026-12-22 · DeepSeek Harness (DSH) plugin bundle
 
 - Add the native DeepSeek Harness bundle (`dsh-bundle/hermes-augmentor/`, `@local/hermes-augmentor`, `engines.dsh: "^0.3.0-rc.4"`) bringing Hermes Augmentor orchestration directly into DSH Desktop/Web profiles without external npm runtime dependencies.

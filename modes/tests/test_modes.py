@@ -215,6 +215,59 @@ class ModeTests(unittest.TestCase):
         self.assertEqual(denied["error"], "local_operator_only")
         self.assertIn("local", commands["mode"]("shannon", session_key="s1").lower())
 
+    def test_desktop_session_aliases_override_and_gui_platform(self):
+        tools, hooks, commands = {}, {}, {}
+        state = {"surface": "desktop"}
+
+        class DesktopContext:
+            def session_surface(self):
+                return state["surface"]
+
+            def in_delegated_child(self, **kwargs):
+                return False
+
+            def register_tool(self, **kwargs):
+                tools[kwargs["name"]] = kwargs
+
+            def register_hook(self, name, callback):
+                hooks[name] = callback
+
+            def register_command(self, name, handler, **kwargs):
+                commands[name] = handler
+
+            def register_skill(self, name, path, **kwargs):
+                pass
+
+        self.enterContext(patch.object(native, "location", return_value=self.data))
+        self.assertTrue(native.register(DesktopContext()))
+        command, hook = commands["mode"], hooks["pre_llm_call"]
+        local_id = "local-" + "a" * 64
+        full_key = f"agent:dot-staging:local:dm:{local_id}"
+        # A pre-existing Desktop row keyed by the full gateway session_key is adopted on first use.
+        self.store.set_override(full_key, "shannon")
+        forced = hook(session_id=local_id, turn_id="d1", user_message="Review our next step",
+                      conversation_history=[], platform="gui")
+        self.assertIn("SHANNON", forced["context"])
+        status = json.loads(tools["framework_mode"]["handler"]({"op": "status"}, session_id=local_id))
+        self.assertEqual(status["session"]["override_mode"], "shannon")
+        rows = [row[0] for row in self.store.db.execute("select session_key from session_modes").fetchall()]
+        self.assertEqual(rows, [local_id])
+        # Gateway tool calls may carry the full key while commands carry both forms.
+        fact = json.loads(tools["xurcroh_state"]["handler"]({
+            "op": "record_fact", "key": "hops", "value": 3, "source": "desktop"
+        }, session_id=full_key))
+        self.assertTrue(fact["ok"])
+        listed = json.loads(tools["xurcroh_state"]["handler"]({"op": "list_facts"}, session_id=local_id))
+        self.assertEqual(listed["facts"][-1]["key"], "hops")
+        state["surface"] = "gui"
+        self.assertIn("mode override set to auto", command("auto", session_key=full_key, session_id=local_id).lower())
+        moa = hook(session_id=full_key, turn_id="d2", platform="desktop", conversation_history=[], user_message=(
+            "Compare two durable job queue designs and recommend the safer architecture for our local service."
+        ))
+        self.assertIn("MODE: MOA", moa["context"])
+        self.assertIn("MOA PANEL RESPONSES", moa["context"])
+        self.assertIn("mode override set to auto", command("auto", session_key=full_key, session_id=full_key).lower())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

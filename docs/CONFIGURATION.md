@@ -40,7 +40,11 @@ When the Desktop active profile is `agent2`, configure `agent2` explicitly; the 
 `plugin-data/hermes-plus-plus/settings.json`. It keeps provider key **names** (for example
 `TOKENROUTER`/`NVIDIA` environment variables) rather than secret values, removes the retired Orca
 free aliases and re-homes `ds-worker-2` to the TokenRouter pair. The plugin refuses worker, delegated,
-cron and messaging sessions; its `/mode` command is operator-only. Live routing changes belong in a
+cron and messaging sessions; its `/mode` command is operator-only. It works on Hermes Desktop and CLI:
+local-operator surfaces are `cli`, `tui`, `desktop`, `gui`, `local` and empty, Desktop gateway keys
+(`agent:<profile>:local:dm:local-…`) and `local-…` ids share one session row, and the `gui` source maps
+to the `desktop` entry in `network.allowed_platforms`. Auto mode is the default; `/mode <mode>` sets a
+sticky override and `/mode auto` resumes automatic classification. Live routing changes belong in a
 reviewed patch after backup, idle checks and operator approval — never a blind copy from a worker.
 Hermes+++ `settings.json` is validated by the launcher before health, compatibility or start.
 

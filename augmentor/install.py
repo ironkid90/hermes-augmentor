@@ -8,7 +8,7 @@ import os
 import sys
 from pathlib import Path
 
-from .plugin_installer import enable_in_config_text, install as _install
+from .plugin_installer import enable_in_config_text, enable_toolset_in_config_text, install as _install
 
 
 def install(home: str | os.PathLike, enable: bool = True, dry_run: bool = False) -> dict:

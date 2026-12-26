@@ -24,11 +24,27 @@
 handoffs, Option-A memory boundaries, schema/model checks, quarantine and rollback,
 bounded transient retries, stale-PID reporting, and fail-closed approval timeouts.
 
+## Desktop plugin and auto mode
+
+- `plugin_installer.py` enables the `augmentor` plugin and adds it to existing
+  `platform_toolsets.cli` / `known_plugin_toolsets.cli` lists without creating
+  restrictive standalone lists or changing unrelated toolsets.
+- Hermes+++ accepts Hermes Desktop `desktop`/`gui` operator surfaces, maps `gui`
+  to the `desktop` network policy, and canonicalizes Desktop gateway session keys
+  (`agent:<profile>:local:dm:local-…`) with durable `local-…` ids in one state row.
+  Legacy full-key rows are adopted on first use; `/mode` overrides and `/mode auto`
+  therefore apply to the next `pre_llm_call` in Desktop sessions. Messaging, worker,
+  delegated and cron contexts remain refused.
+- `augmentor.hygiene` falls back to a stdlib YAML parser when PyYAML is absent
+  (matching the pinned launcher Python), and `routing.py` closes HTTP error
+  responses. Live proxy tests skip cleanly when the local gateway reports 429
+  scheduling limits.
+
 ## Verification
 
 ```text
 python -B -m unittest discover -s tests
-Ran 50 tests ... OK
+Ran 56 tests ... OK (skipped=3 live proxy checks while gateway scheduling is limited)
 python -B -m augmentor.hygiene --root %LOCALAPPDATA%\hermes
 RESULT: OK
 python -B -m augmentor.doctor --profile ...\profiles\dot-staging --live --json

@@ -10,6 +10,20 @@ from .state import Refusal as StateRefusal, Store
 
 NAME = "hermes-plus-plus"
 USAGE = "/mode [status|auto|moa|shannon|swe|preview TEXT]"
+LOCAL_OPERATOR_SURFACES = ("cli", "tui", "desktop", "gui", "local", "")
+DEFAULT_NETWORK_PLATFORMS = ["cli", "tui", "desktop", "gui", "local", ""]
+_LOCAL_SESSION_ID = re.compile(r"(?:^|:)(local-[0-9A-Za-z_-]+)$")
+
+
+def session_identity(*values):
+    """Unify Desktop's session_key/session_id forms on the durable local session id."""
+    for value in values:
+        text = str(value or "").strip()
+        if not text:
+            continue
+        match = _LOCAL_SESSION_ID.search(text)
+        return match.group(1) if match else text
+    return ""
 
 
 def location():
@@ -206,7 +220,8 @@ def register(ctx):
             return bool(os.environ.get("HERMES_DELEGATED_CHILD_CONTEXT"))
 
     def local_operator():
-        return ready() and ctx.session_surface() in ("cli", "tui", "desktop", "local", "") and not in_child() and not any(
+        surface = str(ctx.session_surface() or "").lower()
+        return ready() and surface in LOCAL_OPERATOR_SURFACES and not in_child() and not any(
             os.getenv(key) for key in ("HERMES_KANBAN_TASK", "HERMES_KANBAN_WORKSPACE", "HERMES_DELEGATED_CHILD_CONTEXT")
         )
 
@@ -217,9 +232,15 @@ def register(ctx):
             return False
         if str(os.getenv("HERMES_CRON_SESSION", "")).strip().lower() in ("1", "true", "yes", "on"):
             return False
-        allowed = ((config.get("network") or {}).get("allowed_platforms")) or ["cli", "tui", "desktop", "local", ""]
-        surface = str(platform or "").lower()
-        return surface in {str(item).lower() for item in allowed}
+        allowed = ((config.get("network") or {}).get("allowed_platforms")) or DEFAULT_NETWORK_PLATFORMS
+        aliases = {"gui": "desktop"}
+        surface = str(platform or "").strip().lower()
+        surface = aliases.get(surface, surface)
+        surfaces = set()
+        for item in allowed:
+            name = str(item or "").strip().lower()
+            surfaces.add(aliases.get(name, name))
+        return surface in surfaces
 
     def pre_llm_call(**kwargs):
         store = None
@@ -232,7 +253,7 @@ def register(ctx):
             data = location()
             store = Store(data)
             config = client.load_settings(data)
-            session_key = str(kwargs.get("session_id") or kwargs.get("task_id") or "default")
+            session_key = session_identity(kwargs.get("session_id"), kwargs.get("session_key"), kwargs.get("task_id")) or "default"
             session = store.session(session_key)
             override = session.get("override_mode", "auto")
             previous = session.get("last_auto", "moa")
@@ -285,7 +306,7 @@ def register(ctx):
             data = location()
             config = client.load_settings(data)
             op = args.get("op")
-            session_key = str(kwargs.get("session_id") or "default")
+            session_key = session_identity(kwargs.get("session_id"), kwargs.get("session_key")) or "default"
             store = Store(data)
             if op == "classify":
                 if not isinstance(args.get("prompt"), str) or not args["prompt"].strip():
@@ -328,7 +349,7 @@ def register(ctx):
                 raise StateRefusal("local_operator_only")
             data = location()
             store = Store(data)
-            session_key = str(kwargs.get("session_id") or "global")
+            session_key = session_identity(kwargs.get("session_id"), kwargs.get("session_key")) or "global"
             op = args.get("op")
             if op == "record_fact":
                 if "key" not in args or "value" not in args:
@@ -364,7 +385,7 @@ def register(ctx):
                 raise StateRefusal("invalid_phase")
             data = location()
             config = client.load_settings(data)
-            session_key = str(kwargs.get("session_id") or "default")
+            session_key = session_identity(kwargs.get("session_id"), kwargs.get("session_key")) or "default"
             store = Store(data)
             facts = list(args.get("facts") or [])
             for item in facts:
@@ -397,7 +418,7 @@ def register(ctx):
             words = str(raw_args or "").strip().split(None, 1)
             action = words[0].lower() if words else "status"
             data = location()
-            session_key = str(kwargs.get("session_key") or kwargs.get("session_id") or "default")
+            session_key = session_identity(kwargs.get("session_id"), kwargs.get("session_key")) or "default"
             store = Store(data)
             if action in ("status", "help"):
                 config = client.load_settings(data)

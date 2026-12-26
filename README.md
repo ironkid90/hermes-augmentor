@@ -14,7 +14,7 @@ Hermes Augmentor pairs four pinned local plugins (Project Context, Project Flow,
 | Windows launcher | Checks the active Desktop or explicitly selected profile, opens local shop chat and provides maintenance commands. | [Lifecycle](windows/LIFECYCLE.md) · [Version manifest](windows/versions.json) |
 | DeepSeek Harness bundle 1.0.0 | Native DSH (`^0.3.0-rc.4`) plugin bundle (`@local/hermes-augmentor`) adding `augmentor_context`, `augmentor_flow` + `/pflow`, `augmentor_mode`/`augmentor_facts` + `/mode`, four bundled skills, a composer badge, and on-demand Playwright MCP. | [DSH guide](docs/DSH-PLUGIN.md) · [Bundle README](dsh-bundle/hermes-augmentor/README.md) |
 
-**Compatibility:** Windows 11 x64, Hermes Agent 1.0.6 stable (commit `bfc3c81`), Desktop 2026.8397.2045.0 and managed Python 3.14.9 for the launcher. Portable plugin tests require Python 3.11+ and SQLite 3.24+. FTS5 is optional. Other host versions need their own rehearsal. [What was verified](docs/VERIFICATION.md) distinguishes offline tests from live acceptance.
+**Compatibility:** Windows 11 x64, Hermes Agent 1.0.8 stable (commit `a6a7059`), Desktop 2026.8478.2506.0 and managed Python 3.14.9 for the launcher. Portable plugin tests require Python 3.11+ and SQLite 3.24+. FTS5 is optional. Other host versions need their own rehearsal. [What was verified](docs/VERIFICATION.md) distinguishes offline tests from live acceptance.
 
 For the complete offline plus native-host check on Windows without Git Bash:
 
@@ -68,11 +68,22 @@ upgrade, uninstall and repair operations, context checkpoints and handoffs,
 Option-A memory boundaries, tool/schema preflight, strict model-echo checks,
 transient-provider retries, corruption quarantine and fail-closed approvals.
 
-Install or repair one profile with:
+Install or update one profile with:
 
 ```powershell
-python -B -m augmentor.plugin_installer install --home "$env:LOCALAPPDATA\hermes" --repair
+python -B -m augmentor.plugin_installer install --home "$env:LOCALAPPDATA\hermes"
 ```
+
+Repeat with `--home "$env:LOCALAPPDATA\hermes\profiles\<name>"` for each additional profile
+(for example `dot-staging`). The installer copies the plugin, enables `plugins.enabled`, and adds
+`augmentor` to existing `platform_toolsets.cli` and `known_plugin_toolsets.cli` lists so Hermes
+Desktop and CLI load its tools automatically. Use `--repair` only when you also intend to remove
+known disposable endpoint/context caches. Start a fresh Desktop or CLI session after install/upgrade.
+
+Hermes+++ runs as a native plugin on Hermes Desktop (`desktop`/`gui` surfaces) and CLI/TUI.
+`/mode [status|auto|moa|shannon|swe|preview TEXT]` is operator-only; Desktop gateway session keys
+and durable `local-…` ids share one state row, so an override or `/mode auto` applies to the next
+pre-LLM hook without restarting. Messaging, worker, delegated and cron contexts remain refused.
 
 Run the unified regression suite with:
 

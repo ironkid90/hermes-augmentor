@@ -417,6 +417,8 @@ def _http(method: str, url: str, payload=None, headers: dict | None = None, time
             return exc.code, exc.read()
         except Exception:
             return exc.code, b""
+        finally:
+            exc.close()
     except Exception as exc:  # connection refused, timeout, ...
         return 0, str(exc).encode("utf-8", "replace")
 
@@ -545,8 +547,11 @@ def probe(base_url: str, model: str = "gemini-4-neon", api_key: str | None = Non
                 if obj.get("choices"):
                     chunks += 1
     except urllib.error.HTTPError as exc:
-        sse_status = exc.code
-        stream_err = _short(exc.read())
+        try:
+            sse_status = exc.code
+            stream_err = _short(exc.read())
+        finally:
+            exc.close()
     except Exception as exc:
         stream_err = str(exc)
     checks["stream"] = {

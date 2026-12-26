@@ -2,6 +2,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from augmentor import hygiene  # noqa: E402
@@ -113,6 +114,38 @@ class HygieneDupPrimaryTests(unittest.TestCase):
                 "model: deepseek/deepseek-v4.1-flash-1214-free"), encoding="utf-8")
             r = hygiene.profile_hygiene(root, "hermes")
             self.assertTrue(any("duplicated in fallback_providers" in i for i in r["issues"]), r["issues"])
+
+
+class HygieneYamlFallbackTests(unittest.TestCase):
+    def test_stdlib_parser_handles_config_without_pyyaml(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "SOUL.md").write_text(SOUL.format(h="hermes"), encoding="utf-8")
+            (root / "config.yaml").write_text(
+                ROOT_CFG + "platform_toolsets:\n  cli:\n    - augmentor\n    - project_flow\n"
+                "inline: {enabled: true, names: [a, b]}\n", encoding="utf-8")
+            with mock.patch.dict(sys.modules, {"yaml": None}):
+                r = hygiene.profile_hygiene(root, "hermes")
+                parsed = hygiene._load_yaml(root / "config.yaml")
+            self.assertTrue(r["ok"], r["issues"])
+            self.assertEqual(r["fallbacks"], ["tokenrouter/deepseek/deepseek-v4.1-flash-1017-free"])
+            self.assertEqual(r["delegation_default"], "ds-flash-free")
+            self.assertEqual(parsed["platform_toolsets"]["cli"], ["augmentor", "project_flow"])
+            self.assertEqual(parsed["inline"], {"enabled": True, "names": ["a", "b"]})
+
+    def test_stdlib_parser_still_flags_issues(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "SOUL.md").write_text(SOUL.format(h="hermes"), encoding="utf-8")
+            (root / "config.yaml").write_text(ROOT_CFG.replace(
+                "model: deepseek/deepseek-v4.1-flash-1017-free",
+                "model: gemini-4-carbon-xhigh").replace(
+                "default: ds-flash-free", "default: ghost-worker"), encoding="utf-8")
+            with mock.patch.dict(sys.modules, {"yaml": None}):
+                r = hygiene.profile_hygiene(root, "hermes")
+            self.assertFalse(r["ok"])
+            self.assertTrue(any("carbon" in i for i in r["issues"]), r["issues"])
+            self.assertTrue(any("ghost-worker" in i for i in r["issues"]), r["issues"])
 
 
 if __name__ == "__main__":

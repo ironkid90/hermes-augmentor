@@ -1,9 +1,9 @@
 {
-  "checked_local_date": "2026-12-17",
+  "checked_local_date": "2026-12-26",
   "platform": "Windows 11 x64 10.0.26200.8875",
-  "desktop": "2026.8397.2045.0",
-  "agent": "1.0.6 stable",
-  "agent_ref_from_baseline": "bfc3c81caa2837c53baa6930c3c9a458b1c0acc0",
+  "desktop": "2026.8478.2506.0",
+  "agent": "1.0.8 stable",
+  "agent_ref_from_baseline": "a6a705983d77be85fa50121eb5f7768f4f6c321d",
   "runtime": {
     "python": "3.14.9",
     "sqlite": "3.53.1",
@@ -34,7 +34,7 @@
     "hermes-plus-plus": {
       "version": "1.0.0",
       "release": "hermes-plus-plus-1.0.0.zip",
-      "tree_sha256": "83846cdfe06075f8fee0fa7612a98ac223982cac5d8aa9deed7e02f6193256f8"
+      "tree_sha256": "a4904b379852b12f9a3ba27838fdcee64c51478afa09d3c2caaa9c8cdc878c72"
     }
   },
   "codex": {
@@ -54,7 +54,7 @@
   },
   "launcher_sha256": {
     "augmentor.cmd": "468a55dc2577479bfaa10d66851785035303170a95b2534ff7487227c664fcf3",
-    "augmentor_lifecycle.py": "74c49da228c6fdd6020122e68b93cd885bf0d5d40663dd497a010eae68328842"
+    "augmentor_lifecycle.py": "9fa163b49dd12c9068b7cf347a60419ad7cdcaf3500d5e11e4b96658f7f1cbc7"
   },
   "launcher": {
     "entry": "augmentor.cmd (Windows) -> augmentor_lifecycle.py",

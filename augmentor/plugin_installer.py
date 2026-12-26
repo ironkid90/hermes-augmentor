@@ -58,6 +58,87 @@ def enable_in_config_text(text: str, name: str = PLUGIN_NAME) -> tuple[str, bool
     return "".join(lines), True
 
 
+def _config_section_bounds(lines: list[str], section: str) -> tuple[int, int] | None:
+    for index, line in enumerate(lines):
+        if line[:1] in (" ", "\t"):
+            continue
+        if line.split("#", 1)[0].strip() == f"{section}:":
+            end = index + 1
+            while end < len(lines):
+                text = lines[end]
+                stripped = text.strip()
+                if stripped and text[:1] not in (" ", "\t"):
+                    break
+                end += 1
+            return index, end
+    return None
+
+
+def _ensure_section_list_entry(lines: list[str], section: str, key: str,
+                               name: str) -> tuple[list[str], bool, bool]:
+    """Add name to an existing YAML block/inline list without creating standalone lists."""
+    bounds = _config_section_bounds(lines, section)
+    if bounds is None:
+        return lines, False, False
+    start, end = bounds
+    key_line = None
+    key_indent = 0
+    for index in range(start + 1, end):
+        stripped = lines[index].strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if not stripped.split("#", 1)[0].strip().startswith(f"{key}:"):
+            continue
+        key_line = index
+        key_indent = len(lines[index]) - len(lines[index].lstrip(" \t"))
+        break
+    if key_line is None:
+        return lines, False, False
+    line = lines[key_line]
+    indent = line[: key_indent]
+    newline = "\r\n" if line.endswith("\r\n") else ("\n" if line.endswith("\n") else "\n")
+    code = line.split("#", 1)[0]
+    after = code.split(":", 1)[1].strip()
+    if after.startswith("[") and after.endswith("]"):
+        items = [item.strip() for item in after[1:-1].split(",") if item.strip()]
+        if any(item.strip(" \"'") == name for item in items):
+            return lines, False, True
+        items.append(name)
+        replacement = f"{indent}{key}: [{', '.join(items)}]{newline}"
+        return lines[:key_line] + [replacement] + lines[key_line + 1:], True, True
+    if after:
+        return lines, False, False
+    last_item = None
+    item_indent = " " * (key_indent + 2)
+    for index in range(key_line + 1, end):
+        stripped = lines[index].strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent_size = len(lines[index]) - len(lines[index].lstrip(" \t"))
+        if indent_size <= key_indent:
+            break
+        if not stripped.startswith("-"):
+            break
+        if stripped[1:].strip().strip(" \"'") == name:
+            return lines, False, True
+        last_item = index
+        item_indent = lines[index][:indent_size]
+    if last_item is None:
+        return lines, False, False
+    return lines[: last_item + 1] + [f"{item_indent}- {name}{newline}"] + lines[last_item + 1:], True, True
+
+
+def enable_toolset_in_config_text(text: str, name: str = PLUGIN_NAME,
+                                  platform: str = "cli") -> tuple[str, bool, bool]:
+    """Ensure existing cli/desktop toolset lists include the plugin without changing other tools."""
+    lines = text.splitlines(keepends=True)
+    lines, changed, listed = _ensure_section_list_entry(lines, "platform_toolsets", platform, name)
+    if listed:
+        lines, known_changed, _ = _ensure_section_list_entry(lines, "known_plugin_toolsets", platform, name)
+        changed = changed or known_changed
+    return "".join(lines), changed, listed
+
+
 def disable_in_config_text(text: str, name: str = PLUGIN_NAME) -> tuple[str, bool]:
     """Remove only the named enabled entry and leave the surrounding YAML intact."""
     lines = text.splitlines(keepends=True)
@@ -116,7 +197,7 @@ def install(home: str | os.PathLike, *, enable: bool = True, dry_run: bool = Fal
     root = _safe_home(home)
     dest = root / "plugins" / PLUGIN_NAME
     result = {"home": str(root), "dest": str(dest), "version": VERSION, "files": [], "config_changed": False,
-              "backups": [], "cache_cleanup": [], "atomic": True}
+              "toolsets_enabled": False, "backups": [], "cache_cleanup": [], "atomic": True}
     if dry_run:
         result["files"] = sorted(p.name for p in SRC.iterdir() if p.is_file() and p.suffix in {".py", ".yaml", ".md"})
         return result
@@ -146,8 +227,10 @@ def install(home: str | os.PathLike, *, enable: bool = True, dry_run: bool = Fal
     if enable:
         original = cfg.read_text(encoding="utf-8", errors="replace") if cfg.exists() else ""
         updated, changed = enable_in_config_text(original)
+        updated, toolsets_changed, listed = enable_toolset_in_config_text(updated)
         result["config_enabled"] = _config_enabled(updated)
-        if changed:
+        result["toolsets_enabled"] = listed
+        if changed or toolsets_changed:
             saved = backup(cfg)
             if saved:
                 result["backups"].append(str(saved))

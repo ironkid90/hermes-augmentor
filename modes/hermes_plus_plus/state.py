@@ -55,7 +55,31 @@ class Store:
         with self.lock:
             self.db.close()
 
+    def _legacy_key(self, session_key):
+        if not str(session_key).startswith("local-"):
+            return None
+        row = self.db.execute(
+            "select session_key from session_modes where session_key != ? "
+            "and substr(session_key, -length(?)) = ? order by updated desc limit 1",
+            (session_key, session_key, session_key),
+        ).fetchone()
+        return str(row[0]) if row else None
+
     def _ensure_session(self, session_key):
+        if not self.db.execute("select 1 from session_modes where session_key=?", (session_key,)).fetchone():
+            legacy = self._legacy_key(session_key)
+            if legacy:
+                self.db.execute(
+                    "insert into session_modes(session_key, override_mode, last_auto, last_mode, updated) "
+                    "select ?, override_mode, last_auto, last_mode, updated from session_modes where session_key=?",
+                    (session_key, legacy),
+                )
+                self.db.execute("update mode_events set session_key=? where session_key=?", (session_key, legacy))
+                self.db.execute("update facts set session_key=? where session_key=?", (session_key, legacy))
+                self.db.execute(
+                    "update director_verdicts set session_key=? where session_key=?", (session_key, legacy)
+                )
+                self.db.execute("delete from session_modes where session_key=?", (legacy,))
         self.db.execute(
             "insert or ignore into session_modes(session_key, updated) values(?,?)", (session_key, timestamp()),
         )
@@ -66,6 +90,13 @@ class Store:
                 "select override_mode, last_auto, last_mode, updated from session_modes where session_key=?",
                 (session_key,),
             ).fetchone()
+            if not row:
+                legacy = self._legacy_key(session_key)
+                if legacy:
+                    row = self.db.execute(
+                        "select override_mode, last_auto, last_mode, updated from session_modes where session_key=?",
+                        (legacy,),
+                    ).fetchone()
             if not row:
                 return {"override_mode": "auto", "last_auto": "moa", "last_mode": "moa", "updated": ""}
             return dict(row)
@@ -131,6 +162,7 @@ class Store:
         source = str(source or "")[:160]
         now = timestamp()
         with self.lock:
+            self._ensure_session(session_key)
             cursor = self.db.execute(
                 "insert into facts(session_key, engagement, key, value_json, unit, source, created) "
                 "values(?,?,?,?,?,?,?)",
@@ -165,6 +197,7 @@ class Store:
 
     def record_director(self, session_key, phase, model, verdict):
         with self.lock:
+            self._ensure_session(session_key)
             self.db.execute(
                 "insert into director_verdicts(session_key, phase, model, verdict, created) values(?,?,?,?,?)",
                 (session_key, phase[:32], model[:96], verdict[:10000], timestamp()),

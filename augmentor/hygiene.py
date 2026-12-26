@@ -9,6 +9,7 @@ Exit code 0 when every profile is clean, 1 otherwise.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -17,17 +18,229 @@ from .routing import CANONICAL_AGY_BASE, GEMINI_PROVIDERS, canonicalize
 
 CONTRACT_MARK = "Roster & operating contract"
 _BARE_AGY = re.compile(r"127\.0\.0\.1:8045(?!/v1)")
+_INT_RE = re.compile(r"[-+]?\d+$")
+_FLOAT_RE = re.compile(r"[-+]?(?:\d+\.\d*|\.\d+)(?:[eE][-+]?\d+)?$")
+_NULLS = {"", "~", "null", "Null", "NULL"}
+_BLOCK_SCALARS = {"|", ">", "|-", ">-", "|+", ">+"}
 
 DEFAULT_PROFILES = (("hermes", "", "hermes"), ("dot-staging", "profiles/dot-staging", "dot-staging"),
                     ("agent2", "profiles/agent2", "agent2"))
 
 
+def _strip_yaml_comment(line: str) -> str:
+    quote = ""
+    escaped = False
+    for index, char in enumerate(line):
+        if escaped:
+            escaped = False
+            continue
+        if quote:
+            if char == "\\" and quote == '"':
+                escaped = True
+            elif char == quote:
+                quote = ""
+        elif char in "\"'":
+            quote = char
+        elif char == "#" and (index == 0 or line[index - 1].isspace()):
+            return line[:index].rstrip()
+    return line.rstrip()
+
+
+def _split_yaml_key(text: str):
+    quote = ""
+    escaped = False
+    for index, char in enumerate(text):
+        if escaped:
+            escaped = False
+            continue
+        if quote:
+            if char == "\\" and quote == '"':
+                escaped = True
+            elif char == quote:
+                quote = ""
+        elif char in "\"'":
+            quote = char
+        elif char == ":" and (index + 1 == len(text) or text[index + 1].isspace()):
+            return _yaml_scalar(text[:index].strip(), keys=True), text[index + 1:].strip()
+    return None
+
+
+def _split_yaml_inline(text: str) -> list[str]:
+    items, current, quote, escaped, depth = [], [], "", False, 0
+    for char in text:
+        if escaped:
+            current.append(char)
+            escaped = False
+            continue
+        if quote:
+            current.append(char)
+            if char == "\\" and quote == '"':
+                escaped = True
+            elif char == quote:
+                quote = ""
+        elif char in "\"'":
+            quote = char
+            current.append(char)
+        elif char in "[{":
+            depth += 1
+            current.append(char)
+        elif char in "]}":
+            depth -= 1
+            current.append(char)
+        elif char == "," and depth == 0:
+            items.append("".join(current).strip())
+            current = []
+        else:
+            current.append(char)
+    if "".join(current).strip():
+        items.append("".join(current).strip())
+    return items
+
+
+def _yaml_scalar(text: str, keys: bool = False):
+    text = text.strip()
+    if not text:
+        return None if keys else ""
+    if text in _NULLS:
+        return None
+    if text in ("[]", "{}"):
+        return [] if text == "[]" else {}
+    if len(text) >= 2 and text[0] == text[-1] == "'":
+        return text[1:-1].replace("''", "'")
+    if len(text) >= 2 and text[0] == text[-1] == '"':
+        try:
+            return json.loads(text)
+        except Exception:
+            return text[1:-1]
+    if text.startswith("[") and text.endswith("]"):
+        return [_yaml_scalar(item) for item in _split_yaml_inline(text[1:-1])]
+    if text.startswith("{") and text.endswith("}"):
+        mapping = {}
+        for item in _split_yaml_inline(text[1:-1]):
+            pair = _split_yaml_key(item)
+            if pair is not None:
+                mapping[pair[0]] = _yaml_scalar(pair[1])
+        return mapping
+    if keys:
+        return text
+    lowered = text.lower()
+    if lowered == "true":
+        return True
+    if lowered == "false":
+        return False
+    if _INT_RE.match(text):
+        return int(text)
+    if _FLOAT_RE.match(text):
+        return float(text)
+    return text
+
+
+def _parse_yaml_fallback(text: str) -> dict:
+    lines = []
+    for raw in text.splitlines():
+        if raw.strip() in ("---", "..."):
+            continue
+        cleaned = _strip_yaml_comment(raw.expandtabs(2))
+        if not cleaned.strip():
+            continue
+        lines.append((len(cleaned) - len(cleaned.lstrip(" ")), cleaned.strip()))
+    pos = 0
+
+    def parse_block(indent):
+        nonlocal pos
+        if pos >= len(lines):
+            return None
+        if lines[pos][1] == "-" or lines[pos][1].startswith("- "):
+            return parse_list(lines[pos][0])
+        return parse_map(lines[pos][0])
+
+    def parse_scalar_block(key, rest, indent):
+        nonlocal pos
+        if rest in _BLOCK_SCALARS:
+            chunks = []
+            while pos < len(lines) and lines[pos][0] > indent:
+                chunks.append(lines[pos][1])
+                pos += 1
+            return (" " if rest.startswith(">") else "\n").join(chunks)
+        if rest:
+            return _yaml_scalar(rest)
+        if pos < len(lines) and lines[pos][0] > indent:
+            return parse_block(lines[pos][0])
+        return None
+
+    def parse_map(indent):
+        nonlocal pos
+        mapping = {}
+        while pos < len(lines):
+            line_indent, content = lines[pos]
+            if line_indent < indent:
+                break
+            if line_indent > indent:
+                pos += 1
+                continue
+            if content == "-" or content.startswith("- "):
+                break
+            pair = _split_yaml_key(content)
+            if pair is None:
+                pos += 1
+                continue
+            key, rest = pair
+            pos += 1
+            mapping[key] = parse_scalar_block(key, rest, indent)
+        return mapping
+
+    def parse_list(indent):
+        nonlocal pos
+        items = []
+        while pos < len(lines):
+            line_indent, content = lines[pos]
+            if line_indent != indent or not (content == "-" or content.startswith("- ")):
+                break
+            rest = content[1:].strip()
+            pos += 1
+            if not rest:
+                items.append(parse_block(lines[pos][0]) if pos < len(lines) and lines[pos][0] > indent else None)
+                continue
+            pair = _split_yaml_key(rest)
+            if pair is None:
+                items.append(_yaml_scalar(rest))
+                continue
+            key, value = pair
+            item = {}
+            item[key] = parse_scalar_block(key, value, indent)
+            while pos < len(lines) and lines[pos][0] > indent:
+                if lines[pos][1] == "-" or lines[pos][1].startswith("- "):
+                    break
+                child_indent = lines[pos][0]
+                extra = parse_map(child_indent)
+                if isinstance(extra, dict):
+                    item.update(extra)
+                if pos < len(lines) and lines[pos][0] >= child_indent:
+                    break
+            items.append(item)
+        return items
+
+    data = parse_block(0)
+    return data if isinstance(data, dict) else {}
+
+
 def _load_yaml(path: Path) -> dict:
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        return {}
     try:
         import yaml  # type: ignore
 
-        data = yaml.safe_load(path.read_text(encoding="utf-8", errors="replace")) or {}
-        return data if isinstance(data, dict) else {}
+        data = yaml.safe_load(text) or {}
+        if isinstance(data, dict):
+            return data
+    except ImportError:
+        pass
+    except Exception:
+        pass
+    try:
+        return _parse_yaml_fallback(text)
     except Exception:
         return {}
 

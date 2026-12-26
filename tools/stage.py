@@ -12,7 +12,7 @@ PACKAGES = {
     "project-context": ("flow/upstream/project_context", "cbba086232f7d4409c5633448137ff385477dc2c3715b63b9063359f4edd1eab"),
     "project-flow": ("flow/project_flow", "e120a145ca250e4bfb9533689056fc50695f4c10575a60d46d85f0542089248c"),
     "redteam-ops": ("redteam/redteam_ops", "8d95f3b12e1b4c4a0988550094f1de378a6b74b3c121108c588a43338baa3bb6"),
-    "hermes-plus-plus": ("modes/hermes_plus_plus", "83846cdfe06075f8fee0fa7612a98ac223982cac5d8aa9deed7e02f6193256f8"),
+    "hermes-plus-plus": ("modes/hermes_plus_plus", "a4904b379852b12f9a3ba27838fdcee64c51478afa09d3c2caaa9c8cdc878c72"),
 }
 SKILLS = ("augmentor-playbook", "augmentor-launcher-selftests")
 

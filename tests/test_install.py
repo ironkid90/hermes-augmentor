@@ -63,6 +63,47 @@ class InstallTests(unittest.TestCase):
             self.assertTrue(res["config_enabled"])
             self.assertIn("- augmentor", (home / "config.yaml").read_text(encoding="utf-8"))
 
+    def test_install_adds_plugin_to_existing_toolset_lists(self):
+        cfg = CFG + """platform_toolsets:
+  cli:
+    - hermes-cli
+    - project_flow
+known_plugin_toolsets:
+  cli:
+    - project_flow
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / "config.yaml").write_text(cfg, encoding="utf-8")
+            res = install.install(home)
+            self.assertTrue(res["toolsets_enabled"])
+            text = (home / "config.yaml").read_text(encoding="utf-8")
+            self.assertIn("platform_toolsets:\n  cli:\n    - hermes-cli\n    - project_flow\n    - augmentor\n", text)
+            self.assertIn("known_plugin_toolsets:\n  cli:\n    - project_flow\n    - augmentor\n", text)
+            res2 = install.install(home)
+            self.assertFalse(res2["config_changed"])
+            self.assertEqual((home / "config.yaml").read_text(encoding="utf-8"), text)
+
+    def test_install_only_updates_existing_toolset_lists(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / "config.yaml").write_text(CFG, encoding="utf-8")
+            res = install.install(home)
+            self.assertFalse(res["toolsets_enabled"])
+            self.assertNotIn("platform_toolsets", (home / "config.yaml").read_text(encoding="utf-8"))
+
+    def test_toolset_helper_handles_inline_lists(self):
+        text = "platform_toolsets:\n  cli: [hermes-cli, project_flow]\nknown_plugin_toolsets:\n  cli: []\n"
+        out, changed, listed = install.enable_toolset_in_config_text(text)
+        self.assertTrue(changed)
+        self.assertTrue(listed)
+        self.assertIn("  cli: [hermes-cli, project_flow, augmentor]\n", out)
+        self.assertIn("known_plugin_toolsets:\n  cli: [augmentor]\n", out)
+        again, changed2, listed2 = install.enable_toolset_in_config_text(out)
+        self.assertFalse(changed2)
+        self.assertTrue(listed2)
+        self.assertEqual(again, out)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

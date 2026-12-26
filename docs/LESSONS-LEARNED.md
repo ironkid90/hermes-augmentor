@@ -111,8 +111,8 @@ are executable in [`tools/release_check.py`](../tools/release_check.py).
   then update, together: the launcher constant, independent tests, `windows/versions.json`
   (date/desktop/agent/ref/launcher hashes), staging pins, docs, changelog and installed launcher
   copies. `start` must continue to refuse neighboring releases, workers, mismatched boards and unsafe
-  approvals. This baseline was moved from 1.0.4 to 1.0.6 only after the full suite and native
-  integrations passed on the registered 1.0.6 package.
+  approvals. Baselines were moved from 1.0.4 to 1.0.6 (17 December 2026) and from 1.0.6 to 1.0.8
+  (26 December 2026) only after rehearsal on the registered package; see the verification record.
 - **Treat plugin payloads as pinned artifacts.** Each suite copies only the expected directory tree,
   hashes `filename:sha256` entries in sorted order, excludes `__pycache__`/`.pyc` and rejects links,
   nested directories and hard links. Update every copy of the pin (source plugin, both profiles,

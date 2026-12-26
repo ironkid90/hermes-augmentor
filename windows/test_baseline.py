@@ -24,7 +24,7 @@ class Baseline(unittest.TestCase):
         playbook = m.LIVE / "skills" / "augmentor-playbook"
         playbook.mkdir(parents=True)
         (playbook / "SKILL.md").write_text("---\nname: augmentor-playbook\n---\n", encoding="utf-8")
-        self.version = "Hermes Agent v1.0.6 · stable"
+        self.version = "Hermes Agent v1.0.8 · stable"
         self.approval = "manual"
         rows = {}
         for name in m.PLUGIN_NAMES:
@@ -75,8 +75,9 @@ class Baseline(unittest.TestCase):
         self.chat.assert_not_called()
 
     def test_other_versions_do_not_launch(self):
-        for version in ("v1.0.2 · stable", "v1.0.30 · stable", "v1.0.3 · stable",
-                        "v1.0.4 · stable", "v1.0.6 · nightly", "v1.0.6-rc1 · stable", "unknown"):
+        for version in ("v1.0.2 · stable", "v1.0.30 · stable", "v1.0.4 · stable",
+                        "v1.0.6 · stable", "v1.0.7 · stable", "v1.0.8 · nightly",
+                        "v1.0.8-rc1 · stable", "v1.0.9 · stable", "unknown"):
             with self.subTest(version=version):
                 self.version = "Hermes Agent " + version
                 with self.assertRaisesRegex(self.m.Stop, "Unrehearsed"):
@@ -116,7 +117,8 @@ class Baseline(unittest.TestCase):
         stable = self.version
         for verb in (m.verb_health, m.verb_compat):
             for version, warning in ((stable, False), ("Hermes Agent v1.0.4 · stable", True),
-                                     ("Hermes Agent v1.0.6 · nightly", True)):
+                                     ("Hermes Agent v1.0.6 · stable", True),
+                                     ("Hermes Agent v1.0.8 · nightly", True)):
                 with self.subTest(verb=verb.__name__, version=version), patch.object(m, "emit") as emit:
                     self.version = version
                     self.assertEqual(verb(), 0)
@@ -151,8 +153,8 @@ class Baseline(unittest.TestCase):
     def test_manifest(self):
         import hashlib
         manifest = json.loads((HERE / "versions.json").read_bytes())
-        self.assertEqual(manifest["agent"], "1.0.6 stable")
-        self.assertEqual(manifest["desktop"], "2026.8397.2045.0")
+        self.assertEqual(manifest["agent"], "1.0.8 stable")
+        self.assertEqual(manifest["desktop"], "2026.8478.2506.0")
         self.assertTrue(manifest["agent_ref_from_baseline"])
         for name in ("augmentor_lifecycle.py", "augmentor.cmd"):
             self.assertEqual(manifest["launcher_sha256"][name],

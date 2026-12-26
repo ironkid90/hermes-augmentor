@@ -45,7 +45,7 @@ PINS = {
     'project-context': 'cbba086232f7d4409c5633448137ff385477dc2c3715b63b9063359f4edd1eab',
     'project-flow': 'e120a145ca250e4bfb9533689056fc50695f4c10575a60d46d85f0542089248c',
     'redteam-ops': '8d95f3b12e1b4c4a0988550094f1de378a6b74b3c121108c588a43338baa3bb6',
-    'hermes-plus-plus': '83846cdfe06075f8fee0fa7612a98ac223982cac5d8aa9deed7e02f6193256f8',
+    'hermes-plus-plus': 'a4904b379852b12f9a3ba27838fdcee64c51478afa09d3c2caaa9c8cdc878c72',
 }
 PLUGIN_NAMES = tuple(PINS)
 TOOLSETS = ('project_flow', 'project_context', 'redteam_ops', 'hermes_plus_plus')
@@ -53,7 +53,7 @@ CODEX = LOCAL / 'HermesAugmentor/codex-0.177.3/bin/codex.exe'
 BINARY_SHA = '93964f27dbf1e66e88abb933a8dc31e8e8985228ed3a12d001edff8753d082c2'
 PLATFORM = 'cli'
 # Single strict host gate; a manifest-only change must not enable a new host.
-REHEARSED_AGENT = 'Hermes Agent v1.0.6 - stable'
+REHEARSED_AGENT = 'Hermes Agent v1.0.8 - stable'
 STATE_CHANGING = {'disable', 'enable', 'uninstall', 'update', 'restore'}
 CONFIRM_WORD = 'REMOVE-AUGMENTOR'
 WORKER_KEYS = ('HERMES_KANBAN_WORKSPACE', 'HERMES_KANBAN_TASK', 'HERMES_DELEGATED_CHILD_CONTEXT')

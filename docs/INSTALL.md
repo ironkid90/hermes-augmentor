@@ -25,7 +25,7 @@ Invoke-HermesChecked config get approvals.mode
 Invoke-HermesChecked kanban boards list
 ```
 
-Stop if the active profile differs from the intended target during a fresh install, an update prompt appears, you are in a worker session, shell approval prompts are off, or the Agent is not **1.0.6 stable** for this launcher. Check [the version manifest](../windows/versions.json). Review gateway, shell approvals, provider/fallback, cloud memory and worker scope before enabling anything. Do not reduce protections to satisfy tests. Pause admissions, stop writers and make a private, recoverable backup of configuration, plugin trees, plugin data, boards and relevant workspaces. Confirm restore access. A backup can contain credentials; do **not** put it in Git. Check [security](../SECURITY.md) first.
+Stop if the active profile differs from the intended target during a fresh install, an update prompt appears, you are in a worker session, shell approval prompts are off, or the Agent is not **1.0.8 stable** for this launcher. Check [the version manifest](../windows/versions.json). Review gateway, shell approvals, provider/fallback, cloud memory and worker scope before enabling anything. Do not reduce protections to satisfy tests. Pause admissions, stop writers and make a private, recoverable backup of configuration, plugin trees, plugin data, boards and relevant workspaces. Confirm restore access. A backup can contain credentials; do **not** put it in Git. Check [security](../SECURITY.md) first.
 
 ## 2. Stage a matched sample, without installing
 
@@ -113,7 +113,7 @@ $cmd = Join-Path $env:LOCALAPPDATA 'HermesAugmentor\augmentor.cmd'
 & $cmd status
 ```
 
-Inspect each result before continuing. Expect `Hermes Agent v1.0.6 - stable`, all four plugins enabled with matching files, the selected profile reported, `augmentor-playbook skill: installed`, CLI toolsets OK, `approvals.mode: manual` (or `smart`), ACP OK, and no unrehearsed-version warning. The launcher follows the Desktop active profile; use `--profile default` or `--profile agent2` to inspect a specific one. If the playbook skill is missing from an existing profile, install or refresh it from the repository with `python -IB -X utf8 tools/install_skill.py --profile-home "$hh"` (add `--replace` after reviewing a changed copy). A new chat is needed to pick up registrations. [Operator walkthrough](OPERATOR.md) is a separate opt-in, **not** an installation step. For a second profile, configure its own plugin data and toolsets and set `approvals.mode` there too.
+Inspect each result before continuing. Expect `Hermes Agent v1.0.8 - stable`, all four plugins enabled with matching files, the selected profile reported, `augmentor-playbook skill: installed`, CLI toolsets OK, `approvals.mode: manual` (or `smart`), ACP OK, and no unrehearsed-version warning. The launcher follows the Desktop active profile; use `--profile default` or `--profile agent2` to inspect a specific one. If the playbook skill is missing from an existing profile, install or refresh it from the repository with `python -IB -X utf8 tools/install_skill.py --profile-home "$hh"` (add `--replace` after reviewing a changed copy). A new chat is needed to pick up registrations. [Operator walkthrough](OPERATOR.md) is a separate opt-in, **not** an installation step. For a second profile, configure its own plugin data and toolsets and set `approvals.mode` there too.
 
 ## Upgrades, rollback and removal
 

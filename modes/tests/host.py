@@ -111,6 +111,16 @@ def main():
                 "facts": [{"key": "response_ms", "value": 42, "unit": "ms"}]
             }, session_id="host-session"))
             assert verdict["ok"] and "VERDICT from shannon-3.5" in verdict["verdict"], verdict
+            desktop_id = "local-" + "b" * 64
+            desktop_key = f"agent:dot-staging:local:dm:{desktop_id}"
+            assert "shannon" in command("shannon", session_key=desktop_key, session_id=desktop_id,
+                                        platform="desktop").lower()
+            desktop_forced = hook(session_id=desktop_key, turn_id="host-d1", platform="gui",
+                                  conversation_history=[], user_message="Review the next step")
+            assert "SHANNON" in desktop_forced["context"], desktop_forced
+            command("auto", session_key=desktop_key, session_id=desktop_id, platform="desktop")
+            desktop_status = json.loads(ctx.dispatch_tool("framework_mode", {"op": "status"}, session_id=desktop_id))
+            assert desktop_status["ok"] and desktop_status["session"]["override_mode"] == "auto", desktop_status
             print("Native Hermes+++ hook, /mode command, MOA panel, Shannon 3.5 director, Xurcroh facts and SWE roles OK")
     finally:
         server.shutdown()

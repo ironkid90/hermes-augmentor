@@ -177,7 +177,7 @@ class LifecycleLauncher(unittest.TestCase):
     def test_health_live(self):
         code, out = invoke('health', live=True)
         self.assertEqual(code, 0, out)
-        for key in ['Hermes Agent v1.0.6 - stable', 'project-flow 1.0.0 enabled',
+        for key in ['Hermes Agent v1.0.8 - stable', 'project-flow 1.0.0 enabled',
                     'project-context 1.0.0 enabled', 'redteam-ops 1.0.0 enabled',
                     'hermes-plus-plus 1.0.0 enabled', 'CLI toolsets OK',
                     'ACP check OK', 'approvals.mode: manual (shell confirmation required)']:

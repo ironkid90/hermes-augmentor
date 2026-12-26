@@ -22,6 +22,12 @@ class LiveProxyTests(unittest.TestCase):
             raise unittest.SkipTest(f"antigravity proxy not reachable on {BASE} (status={status})")
         cls.result = routing.probe(BASE, model=MODEL, timeout=45)
 
+    def _skip_if_limited(self, *checks):
+        for check in checks:
+            detail = str(check.get("detail") or "")
+            if check.get("status") == 429 or "scheduling limited" in detail.lower():
+                self.skipTest(f"proxy gateway scheduling limited (status={check.get('status')}): {detail[:120]}")
+
     def test_01_models(self):
         c = self.result["checks"]["models"]
         self.assertEqual(c["status"], 200)
@@ -29,6 +35,7 @@ class LiveProxyTests(unittest.TestCase):
 
     def test_02_chat_200_and_model_echo(self):
         c = self.result["checks"]["chat"]
+        self._skip_if_limited(c)
         self.assertEqual(c["status"], 200, c)
         self.assertTrue(c["matches"], c)
         self.assertTrue(c["returned_model"].startswith(MODEL), c)
@@ -39,12 +46,14 @@ class LiveProxyTests(unittest.TestCase):
 
     def test_04_sse_stream(self):
         c = self.result["checks"]["stream"]
+        self._skip_if_limited(c)
         self.assertTrue(c["ok"], c)
         self.assertGreaterEqual(c["chunks"], 1)
         self.assertTrue(c["done"])
 
     def test_05_tool_calling(self):
         c = self.result["checks"]["tools"]
+        self._skip_if_limited(c)
         self.assertTrue(c["ok"], c)
         self.assertIn("get_time", c["tool_calls"])
 
